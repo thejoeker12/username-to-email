@@ -4,13 +4,15 @@
 
 ## Running
 
-    uv run --env-file .env update_emails.py
+    .venv/bin/python update_emails.py
 
-`.env` is gitignored and holds `JAMFPRO_INSTANCE_FQDN`, `JAMFPRO_CLIENT_ID` and `JAMFPRO_CLIENT_SECRET`.
+README.md has the commands that create `.venv`.
+
+`.env` is gitignored and holds `JAMFPRO_INSTANCE_FQDN`, `JAMFPRO_CLIENT_ID` and `JAMFPRO_CLIENT_SECRET`. The script reads it and exits, naming what is missing, if any are missing or empty.
 
 ## Known facts
 
-- It needs `classic.users` from jamfpy, which is not released yet. The script's inline metadata installs jamfpy from `../jamfpy-python-sdk-jamfpro`; remove the `[tool.uv.sources]` block once a release has it.
+- It needs jamfpy 3.0.0 or later, the first release with `classic.users`, and python-dotenv.
 - The Classic API updates users with PUT. POST creates a new one.
 - Any API error stops the script. Rerunning is safe, because updated users now have an email.
 - Format and lint with `uvx ruff format` and `uvx ruff check`.

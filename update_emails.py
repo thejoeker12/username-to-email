@@ -1,27 +1,29 @@
-# /// script
-# requires-python = ">=3.13"
-# dependencies = ["jamfpy"]
-#
-# [tool.uv.sources]
-# jamfpy = { path = "../jamfpy-python-sdk-jamfpro" }
-# ///
 """Set the email of Jamf Pro users who have none to their username."""
 
-import os
 import re
+import sys
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 import jamfpy
+from dotenv import dotenv_values
 
+ENV_FILE = Path(__file__).with_name(".env")
+ENV_NAMES = ["JAMFPRO_INSTANCE_FQDN", "JAMFPRO_CLIENT_ID", "JAMFPRO_CLIENT_SECRET"]
 EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 
 
 def main():
+    env = dotenv_values(ENV_FILE)
+    missing = [name for name in ENV_NAMES if not env.get(name)]
+    if missing:
+        sys.exit(f"Missing or empty in {ENV_FILE}: {', '.join(missing)}")
+
     tenant = jamfpy.Tenant(
-        fqdn=os.environ["JAMFPRO_INSTANCE_FQDN"],
+        fqdn=env["JAMFPRO_INSTANCE_FQDN"],
         auth_method="oauth2",
-        client_id=os.environ["JAMFPRO_CLIENT_ID"],
-        client_secret=os.environ["JAMFPRO_CLIENT_SECRET"],
+        client_id=env["JAMFPRO_CLIENT_ID"],
+        client_secret=env["JAMFPRO_CLIENT_SECRET"],
     )
     users = tenant.classic.users
 
